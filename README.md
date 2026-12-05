@@ -27,6 +27,10 @@ MincraMagics is a paper plugin that adds magic to your server.
 
 About detailed description about the code and how to add new feature (e.g. new material), please refer [Wiki](https://github.com/MincraServer/MincraMagics/wiki/)
 
+## CI and releases
+- Every push to `main` and every pull request from this repository runs `./gradlew build` (GitHub Actions, `Build`). The private plugin jars in `libs/` are fetched from MincraServer/registry with the `REGISTRY_SSH_KEY` secret, so pull requests from forks are not compiled.
+- To release: set `pluginVersion` in `gradle.properties` and `version` in `src/main/resources/plugin.yml` to `X.Y.Z`, merge, then push tag `vX.Y.Z`. The `Release` workflow publishes `mincramagics-X.Y.Z.jar` (+ `.sha256`) as a GitHub Release. Production is updated from MincraServer/mc-server by running its `Bump MincraMagics` workflow, which opens a PR there; merging that PR deploys it.
+
 ## Author
 - [Harineko0](https://twitter.com/Harineko0)
 

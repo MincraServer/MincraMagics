@@ -1,0 +1,50 @@
+# Push a tag vX.Y.Z (matching pluginVersion in gradle.properties and version in
+# plugin.yml) to publish mincramagics-X.Y.Z.jar as a GitHub Release.
+# Production picks it up through MincraServer/mc-server's "Bump MincraMagics"
+# workflow, which pins the jar by sha256 and opens a PR there.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check versions match the tag
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          gradle_v=$(sed -n 's/^pluginVersion=//p' gradle.properties)
+          yml_v=$(sed -n 's/^version: *//p' src/main/resources/plugin.yml)
+          echo "tag=$v gradle.properties=$gradle_v plugin.yml=$yml_v"
+          [ "$v" = "$gradle_v" ] && [ "$v" = "$yml_v" ] || { echo "::error::tag, gradle.properties pluginVersion and plugin.yml version must match"; exit 1; }
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Fetch plugin jars from registry
+        env:
+          REGISTRY_SSH_KEY: ${{ secrets.REGISTRY_SSH_KEY }}
+        run: .github/scripts/fetch-libs.sh
+      - name: Build and test
+        run: ./gradlew build
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jar=mincramagics-$VERSION.jar
+          cd build/libs
+          test -f "$jar"
+          sha256sum "$jar" > "$jar.sha256"
+          gh release create "$GITHUB_REF_NAME" "$jar" "$jar.sha256" \
+            --title "MincraMagics $VERSION" --generate-notes --verify-tag

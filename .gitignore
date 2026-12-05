@@ -115,3 +115,5 @@ run/
 .gradle
 bin/
 build/
+# Gradle wrapper
+!gradle/wrapper/gradle-wrapper.jar
