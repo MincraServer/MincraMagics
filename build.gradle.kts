@@ -79,11 +79,9 @@ dependencies {
     compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.13")
     compileOnly("net.luckperms:api:5.5")
     compileOnly("com.alessiodp.parties:parties-api:3.2.16")
-    compileOnly(files("libs/DungeonMMO.jar"))
-    compileOnly(files("libs/OBTeam.jar"))
-    compileOnly(files("libs/GSit-2.4.2.jar"))
-    compileOnly(files("libs/Jobs5.2.6.3.jar")) // Jobs Reborn
-    compileOnly(files("libs/oraxen-1.193.0.jar")) // // 変更を加えた Oraxen を libs フォルダに配置
+    // Local plugin jars (DungeonMMO, OBTeam, GSit, Jobs Reborn, modified Oraxen).
+    // CI copies them from the private MincraServer/registry repo.
+    compileOnly(fileTree("libs") { include("*.jar") })
     // compileOnly(files("libs/InfiniteCrops-1.4.8.jar"))
     // compileOnly(files("libs/InfiniteFishing-1.6.1.jar"))
     // compileOnly(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar")))) // NMS
